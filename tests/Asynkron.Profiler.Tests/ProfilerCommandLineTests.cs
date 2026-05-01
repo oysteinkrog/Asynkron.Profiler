@@ -37,6 +37,22 @@ public sealed class ProfilerCommandLineTests
     }
 
     [Fact]
+    public void HotThresholdNotSpecifiedWhenOmitted()
+    {
+        // When --hot isn't passed, HotThresholdSpecified must be false.
+        // Otherwise --input mode is wrongly gated by ValidateHotJitRequest
+        // because HasHotJitRequest = JitDisasmHot || HotThresholdSpecified.
+        var commandLine = new ProfilerCommandLine();
+        var parseResult = commandLine.BuildParser().Parse(["--input", "trace.nettrace"]);
+
+        var success = commandLine.TryCreateInvocation(parseResult, out var invocation, out _);
+
+        Assert.True(success);
+        Assert.False(invocation.HotThresholdSpecified);
+        Assert.Equal(0.4d, invocation.HotThreshold, 3); // default
+    }
+
+    [Fact]
     public void RejectsOutOfRangeHotThreshold()
     {
         var commandLine = new ProfilerCommandLine();

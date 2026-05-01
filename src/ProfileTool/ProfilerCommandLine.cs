@@ -135,7 +135,11 @@ internal sealed class ProfilerCommandLine
             parseResult.GetValueForOption(_callTreeSelfOption),
             parseResult.GetValueForOption(_callTreeSiblingCutoffOption),
             hotThreshold,
-            parseResult.FindResultFor(_hotThresholdOption) != null,
+            // HotThresholdSpecified must be true ONLY when the user passed
+            // --hot explicitly. With System.CommandLine, FindResultFor()
+            // returns a non-null result even when the option's default
+            // factory fired, so we must additionally check IsImplicit.
+            parseResult.FindResultFor(_hotThresholdOption) is { IsImplicit: false },
             parseResult.GetValueForOption(_functionFilterOption),
             parseResult.GetValueForOption(_exceptionTypeOption),
             parseResult.GetValueForOption(_includeRuntimeOption),
